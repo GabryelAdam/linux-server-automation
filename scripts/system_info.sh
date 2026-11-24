@@ -1,4 +1,4 @@
- #!/bin/bash
+#!/bin/bash
 
 CURRENT_DATE=$(date +%Y-%m-%d_%H-%M-%S)
 LOG_FILE="system_info_${CURRENT_DATE}.log"

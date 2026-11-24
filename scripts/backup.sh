@@ -1,4 +1,3 @@
-#script
 #!/bin/bash
 
 BACKUP_DIR="$HOME/devops-project/backups"
@@ -42,7 +41,7 @@ echo
 if tar -tzf "$BACKUP_DIR/$BACKUP_FILE" > /dev/null; then
 	echo "SUCCESS: Backup verified"
 else
-	echo "ERROR: Backup verification failed"
+	echo "ERROR: Backup verification failed" >&2
 	rm -- "$BACKUP_DIR/$BACKUP_FILE"
 	exit 1
 fi
