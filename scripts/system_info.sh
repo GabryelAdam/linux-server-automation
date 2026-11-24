@@ -1,0 +1,121 @@
+ #!/bin/bash
+
+CURRENT_DATE=$(date +%Y-%m-%d_%H-%M-%S)
+LOG_FILE="system_info_${CURRENT_DATE}.log"
+DISK_USAGE=$(df -h / | tail -n 1 | awk '{print $5}' | tr -d '%')
+
+RAM_INFO=$(free -m | head -n 2 | tail -n 1)
+RAM_TOTAL=$(echo "$RAM_INFO" | awk '{print $2}')
+RAM_AVAILABLE=$(echo "$RAM_INFO" | awk '{print $7}')
+RAM_USAGE=$(((RAM_TOTAL - RAM_AVAILABLE) * 100 / RAM_TOTAL))
+
+CONFIG_FILE="$HOME/devops-project/config/monitor.conf"
+
+if [ ! -f "$CONFIG_FILE" ]; then
+    echo "ERROR: Configuration file does not exist" >&2
+    exit 1
+fi
+
+if [ ! -r "$CONFIG_FILE" ]; then
+    echo "${USER} NO PERMISSIONS" >&2
+    exit 1
+fi
+
+if ! source "$CONFIG_FILE"; then
+    echo "ERROR: Cannot read configuration file" >&2
+    exit 1
+fi
+
+if [[ ! "$THRESHOLD" =~ ^[0-9]+$ ]]; then
+    echo "ERROR: Incorrect value THRESHOLD in configuration file" >&2
+    exit 1
+fi
+
+if [[ ! "$RAM_THRESHOLD" =~ ^[0-9]+$ ]]; then
+    echo "ERROR: Incorrect value RAM_THRESHOLD in configuration file" >&2
+    exit 1
+fi
+
+if [[ ! ( "$THRESHOLD" -ge 0 && "$THRESHOLD" -le 100 ) ]]; then
+    echo "ERROR: Incorrect value THRESHOLD in configuration file" >&2
+    exit 1
+fi
+
+if [[ ! ( "$RAM_THRESHOLD" -ge 0 && "$RAM_THRESHOLD" -le 100 ) ]]; then
+    echo "ERROR: Incorrect value RAM_THRESHOLD in configuration file" >&2
+    exit 1
+fi
+
+if ! mkdir -p "$LOG_DIR"; then
+    echo "ERROR: Cannot create log directory" >&2
+    exit 1
+fi
+
+if [ ! -w "$LOG_DIR" ]; then
+    echo "${USER} NO PERMISSIONS" >&2
+    exit 1
+fi
+
+if ! exec > "$LOG_DIR/$LOG_FILE"; then
+    echo "ERROR: Cannot create log file" >&2
+    exit 1
+fi
+
+function check_status() {
+    if [ "$1" -gt "$2" ]; then
+        echo "WARNING"
+    else
+        echo "OK"
+    fi
+}
+
+STATUS=$(check_status "$DISK_USAGE" "$THRESHOLD")
+STATUS_RAM=$(check_status "$RAM_USAGE" "$RAM_THRESHOLD")
+
+echo "====== SYSTEM INFORMATION ======"
+echo
+echo "Current date:"
+date
+echo
+echo "Current user:"
+whoami
+echo
+echo "Hostname:"
+hostname
+echo
+echo "System uptime:"
+uptime -p
+echo
+echo "Kernel version:"
+uname -r
+echo
+echo "Logical processors:"
+nproc
+echo 
+echo "RAM usage:"
+free -h
+echo
+echo "Disk usage:"
+df -h /
+echo
+echo "Network interfaces:"
+ip -br a
+echo
+
+echo "====== DISK MONITORING ======"
+echo
+echo "Disk usage: ${DISK_USAGE}%"
+echo "Threshold: ${THRESHOLD}%"
+echo "Status: ${STATUS}"
+echo
+
+echo "====== RAM MONITORING ======"
+echo
+echo "Total RAM: ${RAM_TOTAL} MiB"
+echo "Available: ${RAM_AVAILABLE} MiB"
+echo "RAM usage: ${RAM_USAGE}%"
+echo "Threshold: ${RAM_THRESHOLD}%"
+echo "Status: ${STATUS_RAM}"
+echo
+
+echo "====== END ======"

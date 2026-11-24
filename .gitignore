@@ -1,0 +1,10 @@
+# Generated logs
+logs/
+*.log
+
+#Generated backups
+backups/
+*.tar.gz
+
+#Restored files
+restore-test/
