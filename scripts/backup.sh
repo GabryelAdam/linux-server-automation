@@ -1,3 +1,4 @@
+#script
 #!/bin/bash
 
 BACKUP_DIR="$HOME/devops-project/backups"
