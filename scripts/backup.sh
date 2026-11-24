@@ -49,3 +49,5 @@ fi
 
 echo
 echo "File: ${BACKUP_FILE}"
+
+# TODO: Implement backup retention policy
