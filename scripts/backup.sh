@@ -1,5 +1,6 @@
 #!/bin/bash
 
+RETENTION_DAYS=7
 BACKUP_DIR="$HOME/devops-project/backups"
 CURRENT_DATE=$(date +%Y-%m-%d_%H-%M-%S)
 BACKUP_FILE="backup_${CURRENT_DATE}.tar.gz"
@@ -49,4 +50,14 @@ fi
 echo
 echo "File: ${BACKUP_FILE}"
 
-# TODO: Implement backup retention policy
+echo
+echo "====== BACKUP RETENTION ======"
+echo
+
+if ! find "$BACKUP_DIR" -maxdepth 1 -type f -name "backup_*.tar.gz" -mtime "+$((RETENTION_DAYS - 1))" -delete -print; then
+	echo "ERROR: Backup retention failed" >&2
+	exit 1
+fi
+
+echo
+echo "SUCCESS: Backup retention completed"
