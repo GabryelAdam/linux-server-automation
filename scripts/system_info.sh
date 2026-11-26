@@ -26,6 +26,11 @@ if ! source "$CONFIG_FILE"; then
     exit 1
 fi
 
+if [[ ! "$RETENTION_DAYS" =~ ^[1-9][0-9]*$ ]]; then
+        echo "ERROR: Incorrect value RETENTION_DAYS in configuration file" >&2
+        exit 1
+fi
+
 if [[ ! "$THRESHOLD" =~ ^[0-9]+$ ]]; then
     echo "ERROR: Incorrect value THRESHOLD in configuration file" >&2
     exit 1
@@ -117,5 +122,16 @@ echo "RAM usage: ${RAM_USAGE}%"
 echo "Threshold: ${RAM_THRESHOLD}%"
 echo "Status: ${STATUS_RAM}"
 echo
-
 echo "====== END ======"
+echo
+
+echo "====== LOG RETENTION ======"
+echo
+
+if ! find "$LOG_DIR" -maxdepth 1 -type f -name "system_info_*.log" -mtime "+$((RETENTION_DAYS - 1))" -delete -print; then
+	echo "ERROR: Logs retention failed" >&2
+	exit 1
+fi
+
+echo
+echo "SUCCESS: Logs retention completed"
