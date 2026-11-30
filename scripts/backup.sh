@@ -1,10 +1,11 @@
 #!/bin/bash
 
-RETENTION_DAYS=7
+RETENTION_DAYS=5
 BACKUP_DIR="$HOME/devops-project/backups"
 CURRENT_DATE=$(date +%Y-%m-%d_%H-%M-%S)
 BACKUP_FILE="backup_${CURRENT_DATE}.tar.gz"
 SOURCE_DIR=$1
+LIB_FILE="$HOME/devops-project/lib/common.sh"
 
 if [ "$#" -ne 1 ]; then
     echo "ERROR: Provide exactly one source directory" >&2
@@ -21,6 +22,15 @@ if ! mkdir -p "$BACKUP_DIR"; then
     exit 1
 fi
 
+if [[ ! -f "$LIB_FILE" || ! -r "$LIB_FILE" ]]; then
+	echo "ERROR: $LIB_FILE NOT EXIST" >&2
+	exit 1
+fi
+
+if ! source "$LIB_FILE"; then
+	echo "ERROR: UNABLE TO LOAD LIBRARIES" >&2
+	exit 1
+fi
 
 echo "====== BACKUP SYSTEM ======"
 echo
@@ -54,8 +64,8 @@ echo
 echo "====== BACKUP RETENTION ======"
 echo
 
-if ! find "$BACKUP_DIR" -maxdepth 1 -type f -name "backup_*.tar.gz" -mtime "+$((RETENTION_DAYS - 1))" -delete -print; then
-	echo "ERROR: Backup retention failed" >&2
+if ! cleanup_old_files "$BACKUP_DIR" "backup_*.tar.gz" "$RETENTION_DAYS"; then
+	echo "ERROR: Function NOT WORK" >&2
 	exit 1
 fi
 
