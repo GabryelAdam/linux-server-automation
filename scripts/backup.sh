@@ -1,11 +1,13 @@
 #!/bin/bash
 
 RETENTION_DAYS=5
-BACKUP_DIR="$HOME/devops-project/backups"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+BACKUP_DIR="$PROJECT_DIR/backups"
 CURRENT_DATE=$(date +%Y-%m-%d_%H-%M-%S)
 BACKUP_FILE="backup_${CURRENT_DATE}.tar.gz"
 SOURCE_DIR=$1
-LIB_FILE="$HOME/devops-project/lib/common.sh"
+LIB_FILE="$PROJECT_DIR/lib/common.sh"
 
 if [ "$#" -ne 1 ]; then
     echo "ERROR: Provide exactly one source directory" >&2

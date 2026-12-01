@@ -8,8 +8,10 @@ RAM_INFO=$(free -m | head -n 2 | tail -n 1)
 RAM_TOTAL=$(echo "$RAM_INFO" | awk '{print $2}')
 RAM_AVAILABLE=$(echo "$RAM_INFO" | awk '{print $7}')
 RAM_USAGE=$(((RAM_TOTAL - RAM_AVAILABLE) * 100 / RAM_TOTAL))
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 
-LIB_FILE="$HOME/devops-project/lib/common.sh"
+LIB_FILE="$PROJECT_DIR/lib/common.sh"
 
 if [[ ! -f "$LIB_FILE" || ! -r "$LIB_FILE" ]]; then
 	echo "ERROR: $LIB_FILE NOT EXIST" >&2
@@ -26,7 +28,7 @@ if ! declare -F cleanup_old_files > /dev/null ; then
 	exit 1
 fi
 
-CONFIG_FILE="$HOME/devops-project/config/monitor.conf"
+CONFIG_FILE="$PROJECT_DIR/config/monitor.conf"
 
 if [ ! -f "$CONFIG_FILE" ]; then
     echo "ERROR: Configuration file does not exist" >&2
