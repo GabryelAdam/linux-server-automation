@@ -9,6 +9,23 @@ RAM_TOTAL=$(echo "$RAM_INFO" | awk '{print $2}')
 RAM_AVAILABLE=$(echo "$RAM_INFO" | awk '{print $7}')
 RAM_USAGE=$(((RAM_TOTAL - RAM_AVAILABLE) * 100 / RAM_TOTAL))
 
+LIB_FILE="$HOME/devops-project/lib/common.sh"
+
+if [[ ! -f "$LIB_FILE" || ! -r "$LIB_FILE" ]]; then
+	echo "ERROR: $LIB_FILE NOT EXIST" >&2
+	exit 1
+fi
+
+if ! source "$LIB_FILE"; then
+	echo "ERROR: UNABLE TO LOAD LIBRARIES" >&2
+	exit 1
+fi
+
+if ! declare -F cleanup_old_files > /dev/null ; then
+	echo "ERROR: Required function not found" >&2
+	exit 1
+fi
+
 CONFIG_FILE="$HOME/devops-project/config/monitor.conf"
 
 if [ ! -f "$CONFIG_FILE" ]; then
@@ -128,7 +145,7 @@ echo
 echo "====== LOG RETENTION ======"
 echo
 
-if ! find "$LOG_DIR" -maxdepth 1 -type f -name "system_info_*.log" -mtime "+$((RETENTION_DAYS - 1))" -delete -print; then
+if ! cleanup_old_files "$LOG_DIR" "system_info_*.log" "$RETENTION_DAYS"; then
 	echo "ERROR: Logs retention failed" >&2
 	exit 1
 fi

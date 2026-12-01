@@ -32,6 +32,11 @@ if ! source "$LIB_FILE"; then
 	exit 1
 fi
 
+if ! declare -F cleanup_old_files > /dev/null ; then
+        echo "ERROR: Required function not found" >&2
+        exit 1
+fi
+
 echo "====== BACKUP SYSTEM ======"
 echo
 echo
