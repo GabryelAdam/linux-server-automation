@@ -11,13 +11,14 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 BACKUP_DIR="$PROJECT_DIR/backups"
 CURRENT_DATE=$(date +%Y-%m-%d_%H-%M-%S)
 BACKUP_FILE="backup_${CURRENT_DATE}.tar.gz"
-SOURCE_DIR=$1
 LIB_FILE="$PROJECT_DIR/lib/common.sh"
 
 if [ "$#" -ne 1 ]; then
     echo "ERROR: Provide exactly one source directory" >&2
     exit 1
 fi
+
+SOURCE_DIR=$1
 
 if [ ! -d "$SOURCE_DIR" ]; then
     echo "ERROR: DIRECTORY NOT EXIST" >&2
@@ -53,8 +54,9 @@ echo "Creating backup ..."
 
 
 if ! tar -czf "$BACKUP_DIR/$BACKUP_FILE" -C "$(dirname "$SOURCE_DIR")"  "$(basename "$SOURCE_DIR")"; then
-    echo "ERROR: Cannot create backup" >&2
-    exit 1
+	echo "ERROR: Cannot create backup" >&2
+	rm -f -- "$BACKUP_DIR/$BACKUP_FILE"
+	exit 1
 fi
 
 echo

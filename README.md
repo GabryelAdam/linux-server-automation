@@ -80,11 +80,13 @@ The `backups/` and `logs/` directories are created automatically when the script
    cd linux-server-automation
    ```
 
-3. Make the scripts executable:
+3. Optionally,  make the scripts executable:
 
    ```bash
    chmod +x scripts/backup.sh scripts/system_info.sh
    ```
+This step is not required when running the scripts using 'bash'
+It is only necessary if you want to execute the scripts directly
 
 ## Usage
 
