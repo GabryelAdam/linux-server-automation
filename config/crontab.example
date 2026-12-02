@@ -1,0 +1,9 @@
+# Set the absolute path to the project directory
+# Replace this path with your project location
+PROJECT_DIR=/path/to/linux-server-automation
+
+# Every 5 minutes
+*/5 * * * * /bin/bash "$PROJECT_DIR/scripts/system_info.sh" >> "$PROJECT_DIR/cron-debug.log" 2>&1
+
+# Daily backup at 9:00 PM
+0 21 * * * /bin/bash "$PROJECT_DIR/scripts/backup.sh" "$PROJECT_DIR/test-data" >> "$PROJECT_DIR/backup-cron.log" 2>&1

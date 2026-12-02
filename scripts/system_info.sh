@@ -8,7 +8,12 @@ RAM_INFO=$(free -m | head -n 2 | tail -n 1)
 RAM_TOTAL=$(echo "$RAM_INFO" | awk '{print $2}')
 RAM_AVAILABLE=$(echo "$RAM_INFO" | awk '{print $7}')
 RAM_USAGE=$(((RAM_TOTAL - RAM_AVAILABLE) * 100 / RAM_TOTAL))
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if ! SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; then
+	echo "ERROR: Cannot determine script directory" >&2
+	exit 1
+fi
+
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 
 LIB_FILE="$PROJECT_DIR/lib/common.sh"

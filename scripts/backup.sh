@@ -1,7 +1,12 @@
 #!/bin/bash
 
 RETENTION_DAYS=5
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if ! SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; then
+	echo "ERROR: Cannot determine script directory" >&2
+	exit 1
+fi
+
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 BACKUP_DIR="$PROJECT_DIR/backups"
 CURRENT_DATE=$(date +%Y-%m-%d_%H-%M-%S)
